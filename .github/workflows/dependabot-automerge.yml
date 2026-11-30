@@ -2,9 +2,11 @@
 name: Dependabot auto-merge
 
 on:
-  # pull_request_target because workflows triggered by Dependabot on pull_request
-  # get a read-only GITHUB_TOKEN. Nothing from the PR is checked out here.
-  pull_request_target:
+  # pull_request: the job-level permissions below raise the GITHUB_TOKEN for
+  # Dependabot runs (see GitHub docs, "Automating Dependabot with GitHub Actions").
+  # pull_request runs this file from the PR, so it must not use third-party
+  # actions: a Dependabot bump would run with the write token before review.
+  pull_request:
     types:
       - opened
       - reopened
@@ -22,8 +24,8 @@ jobs:
     steps:
       # A review approval is still required before automerge proceeds
       - name: Enable pull request automerge
-        uses: peter-evans/enable-pull-request-automerge@a660677d5469627102a1c1e11409dd063606628d # v3.0.0
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          pull-request-number: ${{ github.event.pull_request.number }}
-          merge-method: rebase
+        run: gh pr merge --repo "$GH_REPO" --auto --rebase "$PR_NUMBER"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
