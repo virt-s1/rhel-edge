@@ -36,7 +36,7 @@ cleanup() {
     fi
     
     # Stop and undefine VM if it exists
-    if virsh list --all --name | grep -q "iot-${TEST_UUID}"; then
+    if virsh list --all --name | grep "iot-${TEST_UUID}" >/dev/null; then
         log_info "Stopping and removing VM: iot-${TEST_UUID}"
         virsh destroy "iot-${TEST_UUID}" 2>/dev/null || true
         virsh undefine "iot-${TEST_UUID}" --nvram 2>/dev/null || true
@@ -145,7 +145,7 @@ setup_fdo_server() {
     local interval=5
     local elapsed=0
     
-    while ! curl -s -X POST http://192.168.100.1:8080/ping | grep -q "pong"; do
+    while ! curl -s -X POST http://192.168.100.1:8080/ping | grep "pong" >/dev/null; do
         sleep "${interval}"
         elapsed=$((elapsed + interval))
         
@@ -231,7 +231,7 @@ wait_for_ssh() {
     log_info "Waiting for SSH on ${ip_address}..."
 
     while [[ ${attempt} -lt ${max_attempts} ]]; do
-        if ssh "${SSH_OPTIONS[@]}" -i "${SSH_KEY}" "admin@${ip_address}" 'echo -n "READY"' 2>/dev/null | grep -q "READY"; then
+        if ssh "${SSH_OPTIONS[@]}" -i "${SSH_KEY}" "admin@${ip_address}" 'echo -n "READY"' 2>/dev/null | grep "READY" >/dev/null; then
             log_success "SSH is ready"
             return 0
         fi

@@ -36,7 +36,7 @@ cleanup() {
     fi
     
     # Stop and undefine VM if it exists
-    if virsh list --all --name | grep -q "iot-${TEST_UUID}"; then
+    if virsh list --all --name | grep "iot-${TEST_UUID}" >/dev/null; then
         log_info "Stopping and removing VM: iot-${TEST_UUID}"
         virsh destroy "iot-${TEST_UUID}" 2>/dev/null || true
         virsh undefine "iot-${TEST_UUID}" --nvram 2>/dev/null || true
@@ -177,7 +177,7 @@ wait_for_ssh() {
     log_info "Polling SSH on ${ip_address} (up to $((max_attempts * 15)) s)..."
 
     while [[ ${attempt} -lt ${max_attempts} ]]; do
-        if ssh "${SSH_OPTIONS[@]}" -i "${SSH_KEY}" "admin@${ip_address}" 'echo -n "READY"' 2>/dev/null | grep -q "READY"; then
+        if ssh "${SSH_OPTIONS[@]}" -i "${SSH_KEY}" "admin@${ip_address}" 'echo -n "READY"' 2>/dev/null | grep "READY" >/dev/null; then
             log_success "SSH is ready"
             return 0
         fi
