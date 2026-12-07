@@ -36,7 +36,7 @@ cleanup() {
     fi
 
     # Stop and undefine VM if it exists
-    if sudo virsh list --all --name | grep -q "iot-bootc-image-${TEST_UUID}"; then
+    if sudo virsh list --all --name | grep "iot-bootc-image-${TEST_UUID}" >/dev/null; then
         log_info "Stopping and removing VM: iot-bootc-image-${TEST_UUID}"
         sudo virsh destroy "iot-bootc-image-${TEST_UUID}" 2>/dev/null || true
         sudo virsh undefine "iot-bootc-image-${TEST_UUID}" --nvram 2>/dev/null || true
@@ -128,7 +128,7 @@ wait_for_ssh() {
     log_info "Waiting for SSH on ${ip_address}..."
 
     while [[ ${attempt} -lt ${max_attempts} ]]; do
-        if ssh "${SSH_OPTIONS[@]}" -i "${SSH_KEY}" "${EDGE_USER}@${ip_address}" 'echo -n "READY"' 2>/dev/null | grep -q "READY"; then
+        if ssh "${SSH_OPTIONS[@]}" -i "${SSH_KEY}" "${EDGE_USER}@${ip_address}" 'echo -n "READY"' 2>/dev/null | grep "READY" >/dev/null; then
             log_success "SSH is ready"
             return 0
         fi
